@@ -25,6 +25,13 @@ name = "tokyo-night"
 # dark_name = "tokyo-night"
 # light_name = "one-light"
 
+# Active Space/Agent row. tokyo-night's default (#232636) is almost
+# Ghostty's TokyoNight Storm background (#24283b), so the selected row
+# barely shows. bin/toggle-terminal-theme rewrites this per mode:
+# [theme.custom.dark]/[theme.custom.light] only apply with auto_switch.
+[theme.custom]
+active_row_bg = "#3b4261"
+
 
 [keys]
 

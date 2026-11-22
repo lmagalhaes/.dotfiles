@@ -5,7 +5,7 @@
 # Rewrites the `theme =` line in ghostty/config (Tokyo Night Storm <-> Atom
 # One Light — independent families, not tied to each other), updates
 # tmux's catppuccin flavor (mocha <-> latte), and sets herdr's
-# theme.name directly (see herdr/config.toml's [theme] comment: herdr's
+# theme.name and active_row_bg directly (see herdr/config.toml's [theme] comment: herdr's
 # auto_switch host-detection has a known caching bug on stable 0.8.0 that
 # leaves selected/active UI stuck on the old theme, so this sets the name
 # explicitly instead and reloads, which takes a different code path).
@@ -49,11 +49,13 @@ case "$target_mode" in
         ghostty_theme="TokyoNight Storm"
         tmux_flavor="mocha"
         herdr_theme="tokyo-night"
+        herdr_active_row="#3b4261"
         ;;
     light)
         ghostty_theme="Atom One Light"
         tmux_flavor="latte"
         herdr_theme="one-light"
+        herdr_active_row="#d8dbe2"
         ;;
     *)
         echo "Usage: toggle-terminal-theme [dark|light]" >&2
@@ -69,6 +71,7 @@ fi
 
 if [[ -f "$HERDR_CONFIG" ]]; then
     sed -i '' "s/^name = .*/name = \"${herdr_theme}\"/" "$HERDR_CONFIG"
+    sed -i '' "s/^active_row_bg = .*/active_row_bg = \"${herdr_active_row}\"/" "$HERDR_CONFIG"
     herdr server reload-config &>/dev/null || true
 fi
 
