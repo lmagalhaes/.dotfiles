@@ -28,6 +28,7 @@ npm-debug.log
 **/.git.docker
 **/.claude/settings.local.json
 **/.claude/plans/
+**/.claude/logs/
 **/.claude/docs/
 
 # Local dev tooling (per-repo, not shared/committed)
