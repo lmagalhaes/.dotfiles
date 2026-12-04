@@ -87,6 +87,19 @@ _pr_of() { _line_of PR "$1"; }
   [ "$(_status_of prt-4100-invoice-export)" = "2 uncommitted · 1 ahead" ]
 }
 
+# As `git wt-list` runs: a `!` alias, which exports GIT_DIR for the worktree
+# it was run from
+@test "--status run inside a worktree counts each worktree's own changes" {
+  local worktree="$REPO/.worktrees/prt-4100-invoice-export"
+  touch "$worktree/invoice.txt"
+  git -C "$worktree" add invoice.txt
+  git -C "$worktree" commit -q -m "add invoice"
+  cd "$worktree"
+  PATH="$BIN_DIR:$PATH"
+  run --separate-stderr git -c "alias.wt-list=!git-worktree-list" wt-list --status
+  [ "$(_status_of "")" = "clean · up to date" ]
+}
+
 @test "reports commits ahead and behind origin/main after fetching" {
   _commit_in prt-3038-record-webhooks
   _commit_in prt-3038-record-webhooks

@@ -70,10 +70,6 @@ main() {
         cd "$worktree_path" || exit
     fi
 
-    # A `!` git alias exports these for the worktree it was run from; left
-    # set, Claude's git commands would act on that worktree instead of this one
-    unset GIT_DIR GIT_WORK_TREE GIT_PREFIX
-
     if [[ "$open" == true ]]; then
         exec "$SCRIPT_DIR/git-worktree-herdr" open-claude "$PWD" "$(basename "$PWD")" "${claude_args[@]}"
     fi

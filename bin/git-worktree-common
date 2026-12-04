@@ -98,6 +98,36 @@ get_repo_root_logical() {
     cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd
 }
 
+# The repository's shared git dir; empty outside one
+get_git_common_dir() {
+    git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true
+}
+
+# True when both name the same directory, however spelled: through a symlink,
+# or in other capitals on a case-insensitive volume
+same_directory() {
+    [ "$1" = "$2" ] || [ "$1" -ef "$2" ]
+}
+
+# git passes variables to a `!` alias or a hook that tell nested git calls
+# which repository, worktree or index to use: GIT_DIR from a linked worktree,
+# GIT_PREFIX from a subdirectory, GIT_INDEX_FILE and others from a hook. They
+# outrank `cd` and `git -C`, so a git call aimed at another worktree would act
+# on the caller's. Without them, git finds the same repository from the
+# directory the command starts in, except after `git --git-dir=<other repo>`,
+# which still starts in the caller's directory: that is refused.
+drop_inherited_git_variables() {
+    local inherited_common_dir
+    inherited_common_dir=$(get_git_common_dir)
+    unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE \
+        GIT_OBJECT_DIRECTORY GIT_NAMESPACE GIT_PREFIX
+    if ! same_directory "$(get_git_common_dir)" "$inherited_common_dir"; then
+        error "GIT_DIR names another repository; run this from inside it instead"
+    fi
+}
+
+drop_inherited_git_variables
+
 # ============================================================================
 # Branch Slug Functions
 # ============================================================================
