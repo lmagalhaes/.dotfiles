@@ -65,7 +65,8 @@ fi
 DOCKER_DIR="${DOCKER_DIR/#\~/$HOME}"
 
 # Get current worktree slug
-BRANCH_SLUG=$(get_current_worktree_slug)
+WORKTREE_FOLDER=$(get_current_worktree_folder)
+BRANCH_SLUG=$(get_worktree_slug "$WORKTREE_FOLDER")
 BRANCH_NAME=$(get_current_branch_name)
 
 # Determine compose files and project name based on context
@@ -94,7 +95,8 @@ if [ "$1" = "init" ]; then
 
     COMPOSE_FILE="$DOCKER_DIR/compose.worktree.${BRANCH_SLUG}.yaml"
     ENV_FILE="$DOCKER_DIR/.env.${BRANCH_SLUG}"
-    GIT_FILE="$DOCKER_DIR/crew-api/.worktrees/${BRANCH_NAME}/.git.docker"
+    GIT_FILE="$DOCKER_DIR/crew-api/.worktrees/${WORKTREE_FOLDER}/.git.docker"
+    ADMIN_DIR_NAME=$(basename "$(git rev-parse --absolute-git-dir)")
 
     # Generate minimal compose file (Traefik routing + container names only)
     info "Generating compose file: compose.worktree.${BRANCH_SLUG}.yaml"
@@ -102,18 +104,18 @@ if [ "$1" = "init" ]; then
     success "Compose file created: $COMPOSE_FILE"
 
     # Generate container-safe git metadata file for mounted worktree
-    info "Generating git metadata file: .worktrees/${BRANCH_NAME}/.git.docker"
+    info "Generating git metadata file: .worktrees/${WORKTREE_FOLDER}/.git.docker"
     cat > "$GIT_FILE" <<EOF2
-gitdir: /opt/crew-api.git/worktrees/${BRANCH_NAME}
+gitdir: /opt/crew-api.git/worktrees/${ADMIN_DIR_NAME}
 EOF2
     success "Git metadata file created: $GIT_FILE"
 
     # Generate env file (mount path + GIT_DIR + .git override path)
     info "Generating env file: .env.${BRANCH_SLUG}"
     cat > "$ENV_FILE" <<EOF2
-CREW_API_MOUNT_PATH=./crew-api/.worktrees/${BRANCH_NAME}
-CREW_API_GIT_DIR=/opt/crew-api.git/worktrees/${BRANCH_NAME}
-CREW_API_GIT_FILE=./crew-api/.worktrees/${BRANCH_NAME}/.git.docker
+CREW_API_MOUNT_PATH=./crew-api/.worktrees/${WORKTREE_FOLDER}
+CREW_API_GIT_DIR=/opt/crew-api.git/worktrees/${ADMIN_DIR_NAME}
+CREW_API_GIT_FILE=./crew-api/.worktrees/${WORKTREE_FOLDER}/.git.docker
 EOF2
     success "Env file created: $ENV_FILE"
 

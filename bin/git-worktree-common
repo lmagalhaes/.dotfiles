@@ -162,25 +162,28 @@ get_branch_slug() {
     echo "$slug"
 }
 
-# Get the branch slug for the current worktree
-# Returns "main" if in main repo, otherwise the slug
-get_current_worktree_slug() {
-    local current_dir
-    local repo_root
-    local branch_name
-
-    current_dir=$(pwd -P)
-    repo_root=$(get_repo_root_physical)
-
-    # Check if we're in a worktree (inside .worktrees directory)
-    if [[ "$current_dir" == *"/.worktrees/"* ]]; then
-        # Extract branch name from path
-        # Path format: /path/to/repo/.worktrees/BRANCH-NAME/...
-        branch_name=$(echo "$current_dir" | sed -E 's|.*/\.worktrees/([^/]+).*|\1|')
-        get_branch_slug "$branch_name"
-    else
-        echo "main"
+# The current worktree's path under .worktrees/, as on disk: the FOLDER in
+# /path/to/repo/.worktrees/FOLDER, which a branch like feature/login nests
+# as feature/login. Empty in the main checkout
+get_current_worktree_folder() {
+    local top
+    top=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
+    top=$(cd "$top" && pwd -P)
+    if [[ "$top" != */.worktrees/* ]]; then
+        return 0
     fi
+    echo "${top##*/.worktrees/}"
+}
+
+# The slug for a folder from get_current_worktree_folder: "main" for the main
+# checkout's empty folder
+get_worktree_slug() {
+    local folder="$1"
+    if [ -z "$folder" ]; then
+        echo "main"
+        return
+    fi
+    get_branch_slug "$folder"
 }
 
 # Get the current branch name (full name, not slug)
