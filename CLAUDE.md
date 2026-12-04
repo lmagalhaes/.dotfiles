@@ -63,12 +63,30 @@ To add a new identity, copy `git/profiles/profile-template.gitconfig` and add an
 
 ### bin/ — git worktree scripts
 
-Scripts in `bin/` are available as git subcommands (e.g., `git worktree-create`). They share logic via `git-worktree-common`, which provides:
+Scripts in `bin/` run as git subcommands; `git/base.gitconfig` aliases each as
+`git wt-*`. Each takes `--help`.
+
+| Command | Does |
+|---|---|
+| `git wt-create <branch> [base]` | Syncs `base` (default `main`) with origin, creates the worktree, runs the repo's `.worktree-hooks/post-create` if any |
+| `git wt-list [--status [--no-fetch]]` (`wt-ls`) | Lists worktrees; `--status` adds uncommitted files, ahead/behind, merged and PR state |
+| `git wt-use [--open] [query]` | fzf picker; prints the worktree's path, and `cd`s there in interactive shells |
+| `git wt-claude [--current \| query] [--open] [--continue \| --load \| --prompt <text>]` | Picks a worktree and starts Claude in it (a new session by default) |
+| `git wt-docker <compose command \| init \| status \| clean>` | Docker compose for the current worktree's own containers; needs `git config worktree.dockerDir` |
+| `git wt-rm <branch-or-path> [--force]` | Removes a worktree, but not its branch: `git branch -d` it after |
+| `git wt-cleanup [--dry-run] [--all]` | Removes merged worktrees, interactively |
+
+`git wt-use` and `git wt-claude` can only change the shell's directory through the
+`git()` wrapper in `bash/bash_git_worktrees`; elsewhere `wt-use` just prints the path.
+Inside herdr, the wrapper renames the tab after the worktree, and `--open` focuses or
+creates the worktree's tab instead. Every herdr call goes through `git-worktree-herdr`.
+
+They share logic via `git-worktree-common`, which provides:
 - `get_repo_root_physical()` — symlink-resolved path (for comparisons against `git worktree list`)
 - `get_repo_root_logical()` — symlink-preserving path (for display and general use)
 - `get_branch_slug()` — lowercased, URL-safe slug from a branch name
 
-Worktrees are created under `<repo>/.worktrees/<branch-name>/`. The create script also generates a Docker compose file from `templates/compose.worktree.template.yaml` for parallel container environments.
+Worktrees are created under `<repo>/.worktrees/<branch-name>/`. `git wt-docker init` generates the worktree's compose file from `templates/compose.worktree.template.yaml`, so worktrees can run containers in parallel.
 
 ### assistant config installer layer (not stowed)
 

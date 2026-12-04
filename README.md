@@ -60,7 +60,7 @@ GNU Stow creates symlinks from package directories to your home directory. Each 
 │   ├── profiles/           # Per-identity configs
 │   └── hosts/              # Per-host overrides
 ├── bin/                    # Custom scripts (in PATH)
-│   └── git-worktree-*      # Git worktree commands
+│   └── git-worktree-*      # `git wt-*` worktree commands (listed in CLAUDE.md)
 ├── Brewfile                # Homebrew dependencies
 └── macos/                  # macOS-specific settings
 ```
